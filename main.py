@@ -1,4 +1,4 @@
-from year2026.puzzles.day5 import Day, one_line
+from year2026.puzzles.day10 import Day, one_line
 
 
 if __name__ == '__main__':
