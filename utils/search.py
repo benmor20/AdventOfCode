@@ -9,8 +9,8 @@ import numpy as np
 COMPLEX_DIRECTIONS = (1, -1, 1j, -1j)
 
 
-def complex_neighbor_gen(free_spaces: set[complex]) -> Callable[[complex], Iterable[complex]]:
-    return lambda s: (s + d for d in COMPLEX_DIRECTIONS if s + d in free_spaces)
+def complex_neighbor_gen(free_spaces: set[complex]) -> Callable[[complex], Iterable[tuple[complex, float]]]:
+    return lambda s: ((s + d, 1.) for d in COMPLEX_DIRECTIONS if s + d in free_spaces)
 
 
 def complex_manhattan_dist(goal: complex) -> Callable[[complex], float]:
@@ -136,3 +136,35 @@ class Searcher[STATE: Hashable]:
                     heuristics[neighbor] = heuristic_func(neighbor)
                 heapq.heappush(heap, (new_cost + heuristics[neighbor], next(counter), new_cost, neighbor))
         return None
+
+    def astar_cost(self, start: STATE, goal: _GOAL_T, neighbor_gen: _NEIGHBOR_T, heuristic_func: _HEURISTIC_T) -> float | None:
+        """
+        Perform A* search on an abstract map and return the cost
+
+        Args:
+            start: the state to start the search from
+            goal: the state(s) to end the search at
+                if STATE: the state to end the search at
+                if set[STATE]: the set of states to end the search at
+                if Callable[[STATE], bool]: a predicate which defines the states to end the search at
+            neighbor_gen: generator for the neighbors and corresponding costs of a given state
+            heuristic_func: function to calculate the heuristic for a given state
+        """
+        astar = self.astar(start, goal, neighbor_gen, heuristic_func)
+        return None if astar is None else astar[0]
+
+    def astar_path(self, start: STATE, goal: _GOAL_T, neighbor_gen: _NEIGHBOR_T, heuristic_func: _HEURISTIC_T) -> float | None:
+        """
+        Perform A* search on an abstract map and return the path
+
+        Args:
+            start: the state to start the search from
+            goal: the state(s) to end the search at
+                if STATE: the state to end the search at
+                if set[STATE]: the set of states to end the search at
+                if Callable[[STATE], bool]: a predicate which defines the states to end the search at
+            neighbor_gen: generator for the neighbors and corresponding costs of a given state
+            heuristic_func: function to calculate the heuristic for a given state
+        """
+        astar = self.astar(start, goal, neighbor_gen, heuristic_func)
+        return None if astar is None else astar[1]
